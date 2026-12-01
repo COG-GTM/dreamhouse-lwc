@@ -108,6 +108,7 @@ describe('c-property-offers', () => {
             expect(percentBelowAsking(845000, 820000)).toBe(3);
             expect(percentBelowAsking(100, 110)).toBe(-10);
             expect(percentBelowAsking(1000, 899.5)).toBe(10.1);
+            expect(percentBelowAsking(2001801, 1800620)).toBe(10);
             expect(percentBelowAsking(0, 100)).toBeNull();
             expect(percentBelowAsking(845000, 0)).toBeNull();
         });

@@ -32,7 +32,7 @@ export function percentBelowAsking(askingPrice, amount) {
         return null;
     }
     const raw = ((askingPrice - amount) / askingPrice) * 100;
-    const tenths = Math.round(Number((Math.abs(raw) * 10).toFixed(6)));
+    const tenths = Math.round(Number((Math.abs(raw) * 10).toPrecision(12)));
     return (Math.sign(raw) * tenths) / 10;
 }
 
@@ -57,6 +57,8 @@ export default class PropertyOffers extends LightningElement {
     offers = [];
     error;
     isBusy = false;
+    wiredPropertyKey;
+    loadSequence = 0;
 
     connectedCallback() {
         this.loadOffers();
@@ -68,26 +70,38 @@ export default class PropertyOffers extends LightningElement {
         fields: [STATUS_FIELD, PRICE_FIELD]
     })
     wiredProperty({ data }) {
+        if (!data) {
+            return;
+        }
+        const key = `${getFieldValue(data, STATUS_FIELD)}|${getFieldValue(
+            data,
+            PRICE_FIELD
+        )}`;
         if (
-            data &&
-            this.propertyStatus !== undefined &&
-            (getFieldValue(data, STATUS_FIELD) !== this.propertyStatus ||
-                getFieldValue(data, PRICE_FIELD) !== this.askingPrice)
+            this.wiredPropertyKey !== undefined &&
+            key !== this.wiredPropertyKey
         ) {
             this.loadOffers();
         }
+        this.wiredPropertyKey = key;
     }
 
     async loadOffers() {
+        const sequence = ++this.loadSequence;
         try {
             const result = await getOffers({ propertyId: this.recordId });
+            if (sequence !== this.loadSequence) {
+                return;
+            }
             this.askingPrice = result.askingPrice;
             this.propertyStatus = result.propertyStatus;
             this.canApprove = result.canApprove;
             this.offers = result.offers || [];
             this.error = undefined;
         } catch (error) {
-            this.error = reduceErrors(error).join(', ');
+            if (sequence === this.loadSequence) {
+                this.error = reduceErrors(error).join(', ');
+            }
         }
     }
 
