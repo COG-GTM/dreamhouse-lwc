@@ -79,7 +79,7 @@ private class OfferServiceTest {
 
     private static Offer__c reload(Id offerId) {
         return [
-            SELECT Status__c, Amount__c, Percent_Below_Asking__c
+            SELECT Status__c, Buyer_Name__c, Amount__c, Percent_Below_Asking__c
             FROM Offer__c
             WHERE Id = :offerId
         ];
@@ -394,7 +394,12 @@ private class OfferServiceTest {
         Assert.areEqual(OfferService.STATUS_NEEDS_APPROVAL, saved.Status__c);
         Assert.areEqual(720000, saved.Amount__c);
 
-        update new Offer__c(Id = offer.Id, Buyer_Name__c = 'Sam L.');
+        Database.SaveResult buyerResult = Database.update(
+            new Offer__c(Id = offer.Id, Buyer_Name__c = 'Someone Else'),
+            false
+        );
+        Assert.isFalse(buyerResult.isSuccess());
+        Assert.areEqual('Sam Lowball', reload(offer.Id).Buyer_Name__c);
     }
 
     @isTest

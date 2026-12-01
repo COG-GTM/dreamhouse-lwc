@@ -193,7 +193,7 @@ public with sharing class OfferService {
     }
 
     /**
-     * Called from OfferTrigger (before update). Amount and % below asking are
+     * Called from OfferTrigger (before update). Buyer, amount and % below asking are
      * fixed at submission, and status only changes through approve, accept or
      * reject.
      */
@@ -204,11 +204,12 @@ public with sharing class OfferService {
         for (Offer__c offer : offers) {
             Offer__c old = oldOffers.get(offer.Id);
             if (
+                offer.Buyer_Name__c != old.Buyer_Name__c ||
                 offer.Amount__c != old.Amount__c ||
                 offer.Percent_Below_Asking__c != old.Percent_Below_Asking__c
             ) {
                 offer.addError(
-                    'Offer amount and % below asking cannot be changed after submission.'
+                    'Offer buyer, amount and % below asking cannot be changed after submission.'
                 );
             }
             if (offer.Status__c != old.Status__c && !statusChangeAllowed) {
