@@ -1,12 +1,18 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import {
+    getRecord,
+    getFieldValue,
+    notifyRecordUpdateAvailable
+} from 'lightning/uiRecordApi';
 import { reduceErrors } from 'c/ldsUtils';
 import getOffers from '@salesforce/apex/OfferController.getOffers';
 import submitOffer from '@salesforce/apex/OfferController.submitOffer';
 import approveOffer from '@salesforce/apex/OfferController.approveOffer';
 import acceptOffer from '@salesforce/apex/OfferController.acceptOffer';
 import rejectOffer from '@salesforce/apex/OfferController.rejectOffer';
+import STATUS_FIELD from '@salesforce/schema/Property__c.Status__c';
+import PRICE_FIELD from '@salesforce/schema/Property__c.Price__c';
 
 export const APPROVAL_THRESHOLD_PERCENT = 10;
 const OPEN_STATUSES = ['Submitted', 'Needs Approval', 'Approved'];
@@ -44,6 +50,22 @@ export default class PropertyOffers extends LightningElement {
 
     connectedCallback() {
         this.loadOffers();
+    }
+
+    // Reload when the property's status or price is edited on the record page.
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [STATUS_FIELD, PRICE_FIELD]
+    })
+    wiredProperty({ data }) {
+        if (
+            data &&
+            this.propertyStatus !== undefined &&
+            (getFieldValue(data, STATUS_FIELD) !== this.propertyStatus ||
+                getFieldValue(data, PRICE_FIELD) !== this.askingPrice)
+        ) {
+            this.loadOffers();
+        }
     }
 
     async loadOffers() {
@@ -145,15 +167,13 @@ export default class PropertyOffers extends LightningElement {
                     amount: Number(this.amount)
                 }),
             (offer) => {
+                this.buyerName = '';
+                this.amount = undefined;
                 return offer && offer.Status__c === 'Needs Approval'
                     ? 'Offer submitted. It needs broker approval.'
                     : 'Offer submitted.';
             }
         );
-        if (!this.error) {
-            this.buyerName = '';
-            this.amount = undefined;
-        }
     }
 
     handleApprove(event) {
@@ -186,13 +206,13 @@ export default class PropertyOffers extends LightningElement {
         this.error = undefined;
         try {
             const result = await action();
+            this.toast('Success', successMessage(result), 'success');
             await this.loadOffers();
             if (propertyChanged) {
                 await notifyRecordUpdateAvailable([
                     { recordId: this.recordId }
                 ]);
             }
-            this.toast('Success', successMessage(result), 'success');
         } catch (error) {
             this.error = reduceErrors(error).join(', ');
             this.toast('Error', this.error, 'error');

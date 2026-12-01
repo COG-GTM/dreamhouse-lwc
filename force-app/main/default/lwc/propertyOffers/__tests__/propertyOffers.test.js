@@ -1,7 +1,7 @@
 import { createElement } from '@lwc/engine-dom';
 import PropertyOffers, { percentBelowAsking } from 'c/propertyOffers';
 import { ShowToastEventName } from 'lightning/platformShowToastEvent';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getOffers from '@salesforce/apex/OfferController.getOffers';
 import submitOffer from '@salesforce/apex/OfferController.submitOffer';
 import approveOffer from '@salesforce/apex/OfferController.approveOffer';
@@ -317,6 +317,48 @@ describe('c-property-offers', () => {
         expect(
             element.shadowRoot.querySelector('[role="alert"]').textContent
         ).toContain('Property not found.');
+    });
+
+    it('clears the form when the offer saves but the reload fails', async () => {
+        getOffers.mockResolvedValueOnce(result());
+        getOffers.mockRejectedValueOnce({ body: { message: 'Timed out.' } });
+        submitOffer.mockResolvedValue(JANE);
+        const element = await createComponent();
+
+        await type(element, 'Buyer name', 'Jane Buyer');
+        await type(element, 'Offer amount', '820000');
+        buttons(element, 'Submit offer')[0].click();
+        await flushPromises();
+
+        expect(input(element, 'Buyer name').value).toBe('');
+        expect(buttons(element, 'Submit offer')[0].disabled).toBe(true);
+    });
+
+    it('reloads when the property status is edited on the record page', async () => {
+        getOffers.mockResolvedValueOnce(result([JANE]));
+        getOffers.mockResolvedValueOnce(
+            result([JANE], { propertyStatus: 'Closed' })
+        );
+        const element = await createComponent();
+
+        getRecord.emit({
+            fields: {
+                Status__c: { value: 'Available' },
+                Price__c: { value: 845000 }
+            }
+        });
+        await flushPromises();
+        expect(getOffers).toHaveBeenCalledTimes(1);
+
+        getRecord.emit({
+            fields: {
+                Status__c: { value: 'Closed' },
+                Price__c: { value: 845000 }
+            }
+        });
+        await flushPromises();
+        expect(getOffers).toHaveBeenCalledTimes(2);
+        expect(buttons(element, 'Submit offer')).toHaveLength(0);
     });
 
     it('is accessible', async () => {
