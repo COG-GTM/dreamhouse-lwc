@@ -1,0 +1,114 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="custom:custom18">
+        <div class="slds-var-p-horizontal_small">
+            <template lwc:if={error}>
+                <p
+                    class="slds-text-color_error slds-m-bottom_small"
+                    role="alert"
+                >
+                    {error}
+                </p>
+            </template>
+            <template lwc:if={isPropertyAvailable}>
+                <lightning-input
+                    label="Buyer name"
+                    value={buyerName}
+                    onchange={handleBuyerChange}
+                ></lightning-input>
+                <lightning-input
+                    type="number"
+                    formatter="currency"
+                    step="1"
+                    min="1"
+                    label="Offer amount"
+                    value={amount}
+                    onchange={handleAmountChange}
+                ></lightning-input>
+                <template lwc:if={hasPreview}>
+                    <p class={previewClass} data-id="preview">{previewText}</p>
+                </template>
+                <lightning-button
+                    class="slds-m-top_small slds-show"
+                    variant="brand"
+                    label="Submit offer"
+                    onclick={handleSubmit}
+                    disabled={submitDisabled}
+                ></lightning-button>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak" data-id="unavailable">
+                    {unavailableMessage}
+                </p>
+            </template>
+
+            <template lwc:if={hasOffers}>
+                <ul class="slds-m-top_medium slds-has-dividers_top-space">
+                    <template for:each={offerRows} for:item="offer">
+                        <li
+                            key={offer.Id}
+                            class="slds-item offer"
+                            data-id={offer.Id}
+                        >
+                            <div class="slds-grid slds-grid_align-spread">
+                                <div>
+                                    <p class="slds-text-title_bold buyer">
+                                        {offer.Buyer_Name__c}
+                                    </p>
+                                    <p>
+                                        <lightning-formatted-number
+                                            value={offer.Amount__c}
+                                            format-style="currency"
+                                            currency-code="USD"
+                                            maximum-fraction-digits="0"
+                                        ></lightning-formatted-number>
+                                        <span class="slds-text-color_weak">
+                                            &nbsp;·&nbsp;{offer.percentLabel}
+                                        </span>
+                                    </p>
+                                </div>
+                                <span class={offer.badgeClass} data-status
+                                    >{offer.Status__c}</span
+                                >
+                            </div>
+                            <div class="slds-m-top_x-small">
+                                <template lwc:if={offer.showApprove}>
+                                    <lightning-button
+                                        label="Approve"
+                                        data-id={offer.Id}
+                                        onclick={handleApprove}
+                                        class="slds-m-right_x-small"
+                                    ></lightning-button>
+                                </template>
+                                <template lwc:if={offer.showAccept}>
+                                    <lightning-button
+                                        variant="success"
+                                        label="Accept"
+                                        data-id={offer.Id}
+                                        onclick={handleAccept}
+                                        class="slds-m-right_x-small"
+                                    ></lightning-button>
+                                </template>
+                                <template lwc:if={offer.showReject}>
+                                    <lightning-button
+                                        variant="destructive-text"
+                                        label="Reject"
+                                        data-id={offer.Id}
+                                        onclick={handleReject}
+                                    ></lightning-button>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p
+                    class="slds-m-top_medium slds-text-color_weak"
+                    data-id="empty"
+                >
+                    No offers yet.
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
