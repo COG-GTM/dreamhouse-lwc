@@ -24,6 +24,7 @@ echo "" && \
 
 echo "Assigning permission sets..." && \
 sf org assign permset -n dreamhouse && \
+sf org assign permset -n Dreamhouse_Broker && \
 echo "" && \
 
 echo "Importing sample data..." && \

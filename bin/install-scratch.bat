@@ -26,6 +26,8 @@ call :checkForError
 echo Assigning permission sets...
 cmd.exe /c sf org assign permset -n dreamhouse
 call :checkForError
+cmd.exe /c sf org assign permset -n Dreamhouse_Broker
+call :checkForError
 @echo:
 
 echo Importing sample data...
