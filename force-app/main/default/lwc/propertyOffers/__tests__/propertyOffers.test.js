@@ -361,6 +361,22 @@ describe('c-property-offers', () => {
         expect(buttons(element, 'Submit offer')).toHaveLength(0);
     });
 
+    it('labels saved offers above asking', async () => {
+        getOffers.mockResolvedValue(
+            result([
+                {
+                    ...JANE,
+                    Amount__c: 900000,
+                    Percent_Below_Asking__c: -6.5
+                }
+            ])
+        );
+        const element = await createComponent();
+
+        expect(element.shadowRoot.textContent).toContain('6.5% above asking');
+        expect(element.shadowRoot.textContent).not.toContain('below asking');
+    });
+
     it('is accessible', async () => {
         getOffers.mockResolvedValue(result([JANE, SAM]));
         const element = await createComponent();

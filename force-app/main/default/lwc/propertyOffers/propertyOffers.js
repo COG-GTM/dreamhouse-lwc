@@ -36,6 +36,16 @@ export function percentBelowAsking(askingPrice, amount) {
     return (Math.sign(raw) * tenths) / 10;
 }
 
+function percentLabel(percent) {
+    if (percent === null || percent === undefined) {
+        return '';
+    }
+    const value = Number(percent);
+    return value < 0
+        ? `${Math.abs(value).toFixed(1)}% above asking`
+        : `${value.toFixed(1)}% below asking`;
+}
+
 export default class PropertyOffers extends LightningElement {
     @api recordId;
 
@@ -135,11 +145,7 @@ export default class PropertyOffers extends LightningElement {
     get offerRows() {
         return this.offers.map((offer) => ({
             ...offer,
-            percentLabel:
-                offer.Percent_Below_Asking__c === null ||
-                offer.Percent_Below_Asking__c === undefined
-                    ? ''
-                    : `${Number(offer.Percent_Below_Asking__c).toFixed(1)}% below asking`,
+            percentLabel: percentLabel(offer.Percent_Below_Asking__c),
             badgeClass: BADGE_CLASSES[offer.Status__c] || 'slds-badge',
             showApprove:
                 this.canApprove && offer.Status__c === 'Needs Approval',
