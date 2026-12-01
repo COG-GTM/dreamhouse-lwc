@@ -72,7 +72,7 @@ public with sharing class OfferService {
         if (amount == null || amount <= 0) {
             throw new OfferException('Offer amount must be greater than zero.');
         }
-        Property__c property = getProperty(propertyId);
+        Property__c property = lockProperty(propertyId);
         if (!isPropertyAvailable(property.Status__c)) {
             throw new OfferException(
                 'This property is ' +
@@ -94,7 +94,12 @@ public with sharing class OfferService {
                 ? STATUS_NEEDS_APPROVAL
                 : STATUS_SUBMITTED
         );
-        insert as user offer;
+        statusChangeAllowed = true;
+        try {
+            insert as user offer;
+        } finally {
+            statusChangeAllowed = false;
+        }
         return offer;
     }
 
@@ -104,7 +109,7 @@ public with sharing class OfferService {
                 'Only brokers with the Approve Offers permission can approve offers.'
             );
         }
-        Offer__c offer = getOffer(offerId);
+        Offer__c offer = getLockedOffer(offerId);
         if (offer.Status__c != STATUS_NEEDS_APPROVAL) {
             throw new OfferException(
                 'Only offers that need approval can be approved.'
@@ -118,7 +123,7 @@ public with sharing class OfferService {
     }
 
     public static void accept(Id offerId) {
-        Offer__c offer = getOffer(offerId);
+        Offer__c offer = getLockedOffer(offerId);
         if (offer.Status__c == STATUS_NEEDS_APPROVAL) {
             throw new OfferException(
                 'This offer is more than 10% below asking and needs broker approval before it can be accepted.'
@@ -130,13 +135,7 @@ public with sharing class OfferService {
             );
         }
 
-        Property__c property = [
-            SELECT Id, Status__c
-            FROM Property__c
-            WHERE Id = :offer.Property__c
-            WITH USER_MODE
-            FOR UPDATE
-        ];
+        Property__c property = lockProperty(offer.Property__c);
         if (!isPropertyAvailable(property.Status__c)) {
             throw new OfferException(
                 'This property is already ' + property.Status__c + '.'
@@ -169,7 +168,7 @@ public with sharing class OfferService {
     }
 
     public static void reject(Id offerId) {
-        Offer__c offer = getOffer(offerId);
+        Offer__c offer = getLockedOffer(offerId);
         if (!OPEN_STATUSES.contains(offer.Status__c)) {
             throw new OfferException('Only open offers can be rejected.');
         }
@@ -178,6 +177,19 @@ public with sharing class OfferService {
                 new Offer__c(Id = offer.Id, Status__c = STATUS_REJECTED)
             }
         );
+    }
+
+    /**
+     * Called from OfferTrigger (before insert). Offers are only created by
+     * submit, which sets the status and % below asking.
+     */
+    public static void enforceSubmission(List<Offer__c> offers) {
+        if (statusChangeAllowed) {
+            return;
+        }
+        for (Offer__c offer : offers) {
+            offer.addError('Offers can only be created with Submit Offer.');
+        }
     }
 
     /**
@@ -216,17 +228,25 @@ public with sharing class OfferService {
         }
     }
 
-    private static Property__c getProperty(Id propertyId) {
+    // Every offer write locks the property row first, so submit, approve,
+    // accept and reject on the same property run one at a time.
+    private static Property__c lockProperty(Id propertyId) {
         List<Property__c> properties = [
             SELECT Id, Price__c, Status__c
             FROM Property__c
             WHERE Id = :propertyId
             WITH USER_MODE
+            FOR UPDATE
         ];
         if (properties.isEmpty()) {
             throw new OfferException('Property not found.');
         }
         return properties[0];
+    }
+
+    private static Offer__c getLockedOffer(Id offerId) {
+        lockProperty(getOffer(offerId).Property__c);
+        return getOffer(offerId);
     }
 
     private static Offer__c getOffer(Id offerId) {

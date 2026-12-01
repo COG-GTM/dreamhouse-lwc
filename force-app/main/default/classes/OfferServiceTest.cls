@@ -396,4 +396,23 @@ private class OfferServiceTest {
 
         update new Offer__c(Id = offer.Id, Buyer_Name__c = 'Sam L.');
     }
+
+    @isTest
+    static void triggerBlocksOffersCreatedOutsideSubmit() {
+        Database.SaveResult result = Database.insert(
+            new Offer__c(
+                Property__c = propertyId('Offer Test Property'),
+                Buyer_Name__c = 'Sam Lowball',
+                Amount__c = 500000,
+                Percent_Below_Asking__c = 0,
+                Status__c = OfferService.STATUS_APPROVED
+            ),
+            false
+        );
+        Assert.isFalse(result.isSuccess());
+        Assert.isTrue(
+            result.getErrors()[0].getMessage().contains('Submit Offer')
+        );
+        Assert.areEqual(0, [SELECT COUNT() FROM Offer__c]);
+    }
 }
