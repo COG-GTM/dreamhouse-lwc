@@ -72,6 +72,12 @@ Dreamhouse is a sample application that demonstrates the unique value propositio
     sf org assign permset -n dreamhouse
     ```
 
+1. (Optional) Assign the `Dreamhouse_Broker` permission set to let the default user approve offers more than 10% below asking:
+
+    ```
+    sf org assign permset -n Dreamhouse_Broker
+    ```
+
 1. (Optional) Assign the `Walkthroughs` permission set to the default user.
 
     > Note: this will enable your user to use In-App Guidance Walkthroughs, allowing you to be taken through a guided tour of the sample app. The Walkthroughs permission set gets auto-created with In-App guidance activation.
@@ -152,6 +158,12 @@ Make sure to start from a brand-new environment to avoid conflicts with previous
 
     ```
     sf org assign permset -n dreamhouse
+    ```
+
+1. (Optional) Assign the `Dreamhouse_Broker` permission set to let the default user approve offers more than 10% below asking:
+
+    ```
+    sf org assign permset -n Dreamhouse_Broker
     ```
 
 1. Import some sample data.
