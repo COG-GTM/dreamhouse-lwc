@@ -183,7 +183,7 @@ This repository contains several files that are relevant if you want to integrat
 [Prettier](https://prettier.io 'https://prettier.io/') is a code formatter used to ensure consistent formatting across your code base. To use Prettier with Visual Studio Code, install [this extension](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) from the Visual Studio Code Marketplace. The [.prettierignore](/.prettierignore) and [.prettierrc](/.prettierrc) files are provided as part of this repository to control the behavior of the Prettier formatter.
 
 > **Note**
-> The Apex Prettier plugin parses Apex with bundled native executables, so Java is not needed on most machines. It falls back to a Java parser (Java 11 or above) only where no native executable is available for your platform.
+> The Apex Prettier plugin parses Apex with bundled native executables, so Java is not needed on most machines. It falls back to a Java parser (Java 17 or above) only where no native executable is available for your platform.
 
 ### Code linting
 
