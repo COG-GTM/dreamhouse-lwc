@@ -187,7 +187,7 @@ This repository contains several files that are relevant if you want to integrat
 
 ### Code linting
 
-[ESLint](https://eslint.org/) is a popular JavaScript linting tool used to identify stylistic errors and erroneous constructs. To use ESLint with Visual Studio Code, install [this extension](https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-vscode-lwc) from the Visual Studio Code Marketplace. The [eslint.config.js](/eslint.config.js) file is provided as part of this repository to configure which files are linted and with which rules in the context of Lightning Web Components development.
+[ESLint](https://eslint.org/) is a popular JavaScript linting tool used to identify stylistic errors and erroneous constructs. To use ESLint with Visual Studio Code, install the [ESLint extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and the [Lightning Web Components extension](https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-vscode-lwc) from the Visual Studio Code Marketplace. The Lightning Web Components extension does not install the ESLint extension for you. The [eslint.config.js](/eslint.config.js) file is provided as part of this repository to configure which files are linted and with which rules in the context of Lightning Web Components development.
 
 ### Pre-commit hook
 
