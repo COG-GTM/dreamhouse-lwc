@@ -9,7 +9,8 @@ const FIXED_BY_MAJOR = {
 };
 
 const isPatched = (version) => {
-    const parts = version.split('-')[0].split('.').map(Number);
+    const [release, prerelease] = version.split('+')[0].split('-');
+    const parts = release.split('.').map(Number);
     const fixed = FIXED_BY_MAJOR[parts[0]];
     if (!fixed) {
         return parts[0] > 8;
@@ -19,7 +20,7 @@ const isPatched = (version) => {
             return parts[i] > fixed[i];
         }
     }
-    return true;
+    return prerelease === undefined;
 };
 
 const lockedWs = Object.entries(lockfile.packages)
@@ -43,11 +44,23 @@ describe('ws CVE-2026-140009 guard', () => {
     });
 
     it('rejects vulnerable versions', () => {
-        ['8.21.0', '8.22.2', '7.5.13', '6.2.6', '5.2.7', '4.1.0'].forEach((v) =>
-            expect(isPatched(v)).toBe(false)
-        );
-        ['8.23.0', '8.23.1', '7.5.14', '6.2.7', '5.2.8'].forEach((v) =>
-            expect(isPatched(v)).toBe(true)
-        );
+        [
+            '8.21.0',
+            '8.22.2',
+            '8.23.0-rc.1',
+            '7.5.13',
+            '6.2.6',
+            '5.2.7',
+            '4.1.0'
+        ].forEach((v) => expect(isPatched(v)).toBe(false));
+        [
+            '8.23.0',
+            '8.23.1',
+            '8.23.1+build.1',
+            '8.24.0-rc.1',
+            '7.5.14',
+            '6.2.7',
+            '5.2.8'
+        ].forEach((v) => expect(isPatched(v)).toBe(true));
     });
 });
