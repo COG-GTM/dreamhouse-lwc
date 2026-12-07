@@ -1,5 +1,5 @@
 // CVE-2026-140009: ws memory exhaustion, fixed in 8.23.0, 7.5.14, 6.2.7 and 5.2.8.
-const lockfile = require('../../../package-lock.json');
+const lockfile = require('../../package-lock.json');
 
 const FIXED_BY_MAJOR = {
     5: [5, 2, 8],
