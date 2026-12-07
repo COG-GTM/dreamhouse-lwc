@@ -39,8 +39,9 @@ describe('ws CVE-2026-140009 guard', () => {
         expect(isPatched(version)).toBe(true);
     });
 
-    it('installed ws is a patched version', () => {
-        expect(isPatched(require('ws/package.json').version)).toBe(true);
+    it.each(lockedWs)('installed %s is a patched version', (path) => {
+        const installed = require(`../../${path}/package.json`);
+        expect(isPatched(installed.version)).toBe(true);
     });
 
     it('rejects vulnerable versions', () => {
