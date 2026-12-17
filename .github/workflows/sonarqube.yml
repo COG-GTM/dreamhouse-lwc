@@ -16,7 +16,6 @@ jobs:
         name: SonarQube Scan & Quality Gate
         runs-on: ubuntu-latest
         env:
-            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
             SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         steps:
             - name: Checkout repository
@@ -26,10 +25,14 @@ jobs:
 
             - name: Notice when SonarQube secrets are not configured
               if: env.SONAR_TOKEN == '' || env.SONAR_HOST_URL == ''
+              env:
+                  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
               run: echo "Skipping SonarQube scan because SONAR_TOKEN or SONAR_HOST_URL is not configured."
 
             - name: SonarQube Scan
               if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
+              env:
+                  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
               uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6.0.0
               with:
                   args: >
